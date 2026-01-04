@@ -1,620 +1,639 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="hi">
 <head>
-<meta charset="UTF-8" />
-<title>Daily Attendance System with Summary & Pie Chart PDF</title>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-  body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg,#4338ca,#7c3aed);
-  }
-  .container {
-    max-width: 1500px;
-    margin: auto;
-    padding: 15px;
-  }
-  .card {
-    background: #fff;
-    padding: 15px;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0,0,0,.3);
-  }
-  .company-title {
-    text-align: center;
-    font-size: 30px;
-    font-weight: 900;
-    color: #1e3a8a;
-  }
-  .att-date {
-    text-align: center;
-    font-size: 18px;
-    font-weight: 800;
-    margin-bottom: 10px;
-  }
-  input, select, button {
-    padding: 7px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    font-weight: 700;
-  }
-  button {
-    background: #4338ca;
-    color: #fff;
-    border: none;
-    cursor: pointer;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-    page-break-inside: avoid;
-  }
-  th, td {
-    border: 2px solid #000;
-    padding: 4px;
-    text-align: center;
-    font-weight: 800;
-    font-size: 12px;
-  }
-  th {
-    background: #4338ca;
-    color: #fff;
-  }
-  .action {
-    font-size: 11px;
-    padding: 3px 5px;
-  }
-  .edit {
-    background: #fde047;
-    color: #000;
-  }
-  .del {
-    background: #dc2626;
-    color: #fff;
-  }
-  .no-print {}
-  /* ===== STATUS COLOR BOX ===== */
-  .status-box {
-    display: inline-block;
-    min-width: 18px;
-    padding: 2px 6px;
-    border-radius: 5px;
-    font-weight: 900;
-    color: #fff;
-  }
-  .status-P {
-    background: #16a34a;
-  }
-  .status-A {
-    background: #dc2626;
-  }
-  .status-R {
-    background: #2563eb;
-  }
-  .status-H {
-    background: #facc15;
-    color: #000;
-  }
-  /* ===== PDF ===== */
-  #pdfArea {
-    background: #fff;
-    padding: 10px;
-    display: none;
-    page-break-inside: avoid;
-  }
-  #pdfArea table {
-    width: 100%;
-    border-collapse: collapse;
-    page-break-inside: avoid;
-  }
-  #pdfArea tr {
-    page-break-inside: avoid;
-  }
-  /* PDF WIDTH */
-  .pdf-sn {
-    width: 15px;
-  }
-  .pdf-name {
-    width: 100px;
-  }
-  .pdf-des {
-    width: 80px;
-  }
-  .pdf-ref {
-    width: 25px;
-  }
-  .pdf-time {
-    width: 30px;
-  }
-  .pdf-total {
-    width: 35px;
-  }
-  .pdf-status {
-    width: 15px;
-  }
-  /* Summary table in PDF */
-  #pdfSummary {
-    margin-top: 20px;
-    border: 2px solid #000;
-    page-break-inside: avoid;
-  }
-  #pdfSummary th, #pdfSummary td {
-    border: 2px solid #000;
-    padding: 6px;
-    font-weight: 900;
-    font-size: 13px;
-  }
-  #pdfSummary th {
-    background: #4338ca;
-    color: #fff;
-  }
-  /* Pie chart container */
-  #pdfPieChartContainer {
-    width: 250px;
-    margin: 20px auto 0 auto;
-    page-break-inside: avoid;
-  }
-</style>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Advanced Payroll — Full</title>
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
 </head>
-
 <body>
-<div class="container">
-  <div class="card">
-
-    <div class="company-title" id="companyTitle">COMPANY NAME</div>
-    <div class="att-date" id="dateTitle">DATE</div>
-
-    <div class="grid no-print">
-      <input id="companyInput" placeholder="Company Name" />
-      <input type="date" id="dateInput" />
-      <button onclick="saveHeader()">Save</button>
-
-      <select id="pdfOrientation">
-        <option value="portrait">Portrait</option>
-        <option value="landscape">Landscape</option>
-      </select>
+  <header style="padding:14px;background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div style="width:46px;height:46px;border-radius:8px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900">AP</div>
+      <div>
+        <div style="font-weight:900;font-size:18px">Advanced Payroll Manager</div>
+        <div style="font-size:12px;opacity:.9">Labour cards • Attendance • Salary • PDF • Permanent Save</div>
+      </div>
     </div>
-
-    <hr class="no-print" />
-
-    <h3 class="no-print">EMPLOYEE MASTER</h3>
-    <div class="grid no-print">
-      <input id="mName" placeholder="Name" />
-      <input id="mDes" placeholder="Designation" />
-      <input id="mRef" placeholder="Reference" />
-      <button onclick="addMaster()">Add</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input id="companyName" placeholder="Company name (center on slips)" style="padding:8px;border-radius:8px;border:none;min-width:220px"/>
+      <input id="companyLogo" placeholder="Logo URL (optional)" style="padding:8px;border-radius:8px;border:none;min-width:220px"/>
+      <button id="saveCompany" style="padding:8px 12px;border-radius:8px;border:none;background:#fff;color:#333;font-weight:700">Save</button>
     </div>
+  </header>
 
-    <!-- Employee Master List -->
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Designation</th>
-          <th>Reference</th>
-          <th class="no-print">Delete</th>
-        </tr>
-      </thead>
-      <tbody id="masterList"></tbody>
-    </table>
+  <main style="max-width:1200px;margin:18px auto;display:grid;grid-template-columns:340px 1fr;gap:18px;padding:8px">
+    <!-- LEFT -->
+    <aside>
+      <div class="card" style="padding:12px">
+        <div style="font-weight:800;color:#334155">Quick</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-direction:column">
+          <button id="importSample" class="primary">Import Sample</button>
+          <button id="clearAll" class="muted">Clear All Data</button>
+          <button id="backupJSON" class="muted">Backup JSON</button>
+        </div>
+      </div>
 
-    <hr class="no-print" />
+      <div class="card" style="margin-top:12px;padding:12px">
+        <div style="font-weight:800;color:#334155">Summary</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <div class="box"><div class="muted">Total Employees</div><div id="totalEmployees" class="big">0</div></div>
+          <div class="box"><div class="muted">Salary Records</div><div id="totalSalaryRecords" class="big">0</div></div>
+          <div class="box"><div class="muted">Last Generated</div><div id="lastGenerated" class="big">—</div></div>
+        </div>
+      </div>
 
-    <h3 class="no-print">DAILY ATTENDANCE</h3>
-    <div class="grid no-print">
-      <select id="emp"></select>
-      <input type="time" id="in1" />
-      <input type="time" id="out1" />
-      <input type="time" id="in2" />
-      <input type="time" id="out2" />
+      <div class="card" style="margin-top:12px;padding:12px">
+        <div style="font-weight:800;color:#334155">Search Employee</div>
+        <input id="empQuickSearch" placeholder="Name or ID" />
+        <div id="quickList" style="margin-top:10px;max-height:260px;overflow:auto"></div>
+      </div>
+    </aside>
 
-      <select id="status">
-        <option value="P">P</option>
-        <option value="A">A</option>
-        <option value="R">R</option>
-        <option value="H">H</option>
-      </select>
+    <!-- RIGHT -->
+    <section>
+      <!-- Employee Form -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:900">Employee / Labour Card</div>
+          <div class="muted">All fields optional — saved permanently</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 280px;gap:12px;margin-top:12px">
+          <div>
+            <label>Name</label><input id="empName" />
+            <label>Designation</label><input id="empDesignation" />
+            <label>Card / ID</label><input id="empCard" />
+            <label>Per Day Wage (₹)</label><input id="empDayRate" type="number" value="500"/>
+            <label>OT Rate (₹/hr)</label><input id="empOtRate" type="number" value="60"/>
+            <label>Date of Joining</label><input id="empDoj" type="date"/>
+            <label>Bank / UAN / ESIC</label><input id="empBank"/>
+            <label>Docs (photo, aadhaar, pan, resume)</label><input id="empDocs" type="file" multiple />
+            <div id="docsPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="saveEmployee" class="primary">Save Employee</button>
+              <button id="clearEmployee" class="muted">Clear</button>
+            </div>
+          </div>
 
-      <button onclick="addAttendance()">Add / Update</button>
+          <div>
+            <div style="font-weight:800">Employee List & Actions</div>
+            <input id="empSearch" placeholder="Search by name or id" style="margin-top:8px"/>
+            <div id="empList" style="max-height:420px;overflow:auto;margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance / Monthly totals -->
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:900">Attendance / Monthly Totals</div>
+        <div style="display:grid;grid-template-columns:1fr 300px;gap:12px;margin-top:10px">
+          <div>
+            <label>Employee</label><select id="attEmployee"><option value="">-- select --</option></select>
+            <label>Date</label><input id="attDate" type="date" />
+            <label>Type</label>
+            <select id="attType">
+              <option value="Present">Present (P)</option>
+              <option value="Holiday">Holiday (H)</option>
+              <option value="Rest">Rest (R)</option>
+              <option value="Absent">Absent (A)</option>
+            </select>
+            <label>Hours (OT)</label><input id="attHours" type="number" value="0"/>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="saveAttendance" class="primary">Save Attendance</button>
+              <button id="autoMonth" class="muted">Auto Fill Current Month (P/R)</button>
+            </div>
+            <div id="attMsg" class="muted" style="margin-top:8px"></div>
+          </div>
+
+          <div>
+            <div style="font-weight:800">Manual Monthly Summary (override)</div>
+            <label>Employee</label><select id="mEmployee"><option value="">-- select --</option></select>
+            <label>Month</label><input id="mMonth" type="month"/>
+            <label>Present</label><input id="mPresent" type="number" value="0"/>
+            <label>Holiday</label><input id="mHoliday" type="number" value="0"/>
+            <label>Rest</label><input id="mRest" type="number" value="0"/>
+            <label>Absent</label><input id="mAbsent" type="number" value="0"/>
+            <label>OT Hours</label><input id="mOt" type="number" value="0"/>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="saveMonthly" class="primary">Save Monthly</button>
+              <button id="clearMonthly" class="muted">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <hr style="margin:12px 0"/>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <label>Filter</label>
+          <input id="fFrom" type="date"/>
+          <input id="fTo" type="date"/>
+          <select id="fEmp"><option value="">All</option></select>
+          <button id="applyFilter" class="muted">Apply</button>
+        </div>
+
+        <div id="attendanceList" style="margin-top:10px;max-height:260px;overflow:auto"></div>
+      </div>
+
+      <!-- Salary Processor -->
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:900">Salary Processor</div>
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:12px;margin-top:10px">
+          <div>
+            <label>Employee</label><select id="salEmployee"><option value="">-- select --</option></select>
+            <label>Month</label><input id="salMonth" type="month"/>
+            <label>Salary Rule</label>
+            <select id="salRule">
+              <option value="duty_only">Duty Only</option>
+              <option value="duty_holiday">Duty + Holiday</option>
+              <option value="duty_holiday_rest">Duty + Holiday + Rest</option>
+              <option value="duty_ot">Duty + OT</option>
+            </select>
+            <label>Allowance (₹)</label><input id="salAllowance" type="number" value="0"/>
+            <label>Deductions (Title:Amount, comma separated)</label><input id="salDeductions" placeholder="Advance:500,Fine:100"/>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="calcSalary" class="primary">Calculate</button>
+              <button id="saveSalary" class="primary">Process & Save + Download PDF</button>
+              <button id="downloadPreview" class="muted">Download Preview</button>
+            </div>
+            <div id="salaryPreview" style="margin-top:12px"></div>
+          </div>
+
+          <div>
+            <div style="font-weight:800">Records & Exports</div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button id="exportCSV" class="muted">Export CSV</button>
+              <button id="exportJSON" class="muted">Export JSON</button>
+              <button id="bulkZip" class="primary">Bulk ZIP PDFs</button>
+            </div>
+            <label style="margin-top:12px">Search Records</label><input id="recSearch" placeholder="name / month / id"/>
+            <div id="recordList" style="margin-top:10px;max-height:300px;overflow:auto"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center">
+    <div style="width:92%;max-width:900px;background:#fff;border-radius:10px;padding:14px;box-shadow:0 10px 30px rgba(2,6,23,0.2)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="modalTitle">Title</h3>
+        <button id="modalClose" class="muted">Close</button>
+      </div>
+      <div id="modalBody" style="margin-top:12px"></div>
     </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>SN</th>
-          <th>Name</th>
-          <th>Desig</th>
-          <th>Ref</th>
-          <th>In1</th>
-          <th>Out1</th>
-          <th>In2</th>
-          <th>Out2</th>
-          <th>Total</th>
-          <th>Status</th>
-          <th class="no-print">Edit</th>
-          <th class="no-print">Del</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-
-    <br />
-    <button class="no-print" onclick="downloadPDF()">Download PDF</button>
   </div>
-</div>
-
-<!-- PDF Area -->
-<div id="pdfArea">
-  <div class="company-title" id="pdfCompany"></div>
-  <div class="att-date" id="pdfDate"></div>
-
-  <table>
-    <thead>
-      <tr>
-        <th class="pdf-sn">SN</th>
-        <th class="pdf-name">Name</th>
-        <th class="pdf-des">Desig</th>
-        <th class="pdf-ref">Ref</th>
-        <th class="pdf-time">In1</th>
-        <th class="pdf-time">Out1</th>
-        <th class="pdf-time">In2</th>
-        <th class="pdf-time">Out2</th>
-        <th class="pdf-total">Total</th>
-        <th class="pdf-status">St</th>
-      </tr>
-    </thead>
-    <tbody id="pdfBody"></tbody>
-  </table>
-
-  <!-- Summary Table -->
-  <table id="pdfSummary"></table>
-
-  <!-- Pie Chart container -->
-  <div id="pdfPieChartContainer">
-    <canvas id="pdfPieChart" width="250" height="250"></canvas>
-  </div>
-</div>
-
-<script>
-  let masters = JSON.parse(localStorage.getItem("masters")) || [];
-  let attendance = [];
-  let editIndex = -1;
-
-  const emp = document.getElementById("emp"),
-    in1 = document.getElementById("in1"),
-    out1 = document.getElementById("out1"),
-    in2 = document.getElementById("in2"),
-    out2 = document.getElementById("out2"),
-    status = document.getElementById("status"),
-    tbody = document.getElementById("tbody"),
-    pdfBody = document.getElementById("pdfBody"),
-    masterList = document.getElementById("masterList"),
-    companyInput = document.getElementById("companyInput"),
-    dateInput = document.getElementById("dateInput"),
-    companyTitle = document.getElementById("companyTitle"),
-    dateTitle = document.getElementById("dateTitle"),
-    pdfCompany = document.getElementById("pdfCompany"),
-    pdfDate = document.getElementById("pdfDate"),
-    pdfSummary = document.getElementById("pdfSummary"),
-    pdfPieChartCanvas = document.getElementById("pdfPieChart");
-
-  let pieChart = null;
-
-  function saveHeader() {
-    localStorage.setItem("company", companyInput.value);
-    loadAll();
-  }
-
-  function addMaster() {
-    if (!mName.value.trim()) return alert("Name required");
-    masters.push({ n: mName.value, d: mDes.value, r: mRef.value });
-    localStorage.setItem("masters", JSON.stringify(masters));
-    mName.value = mDes.value = mRef.value = "";
-    loadMasters();
-    loadAll();
-  }
-
-  function deleteMaster(index) {
-    masters.splice(index, 1);
-    localStorage.setItem("masters", JSON.stringify(masters));
-    attendance = attendance.filter((a) => a.n !== masters[index]?.n);
-    localStorage.setItem("att_" + dateInput.value, JSON.stringify(attendance));
-    loadMasters();
-    loadMasterList();
-    render();
-  }
-
-  function loadMasters() {
-    emp.innerHTML = "";
-    masters.forEach((m, i) => {
-      emp.innerHTML += `<option value="${i}">${m.n}</option>`;
-    });
-    loadMasterList();
-  }
-
-  function loadMasterList() {
-    masterList.innerHTML = "";
-    masters.forEach((m, i) => {
-      masterList.innerHTML += `
-      <tr>
-        <td>${m.n}</td>
-        <td>${m.d}</td>
-        <td>${m.r}</td>
-        <td class="no-print"><button class="del action" onclick="deleteMaster(${i})">Delete</button></td>
-      </tr>`;
-    });
-  }
-
-  function toMin(t) {
-    if (!t) return null;
-    let [a, b] = t.split(":").map(Number);
-    return a * 60 + b;
-  }
-  function diff(a, b) {
-    if (a == null || b == null) return 0;
-    return b >= a ? b - a : 1440 - a + b;
-  }
-  function f12(t) {
-    if (!t) return "";
-    let [h, m] = t.split(":").map(Number);
-    let ap = h >= 12 ? "PM" : "AM";
-    h = h % 12 || 12;
-    return h + ":" + String(m).padStart(2, "0") + " " + ap;
-  }
-
-  function addAttendance() {
-    let e = masters[emp.value] || {};
-    let any = in1.value || out1.value || in2.value || out2.value;
-    let st = any ? "P" : status.value;
-    let tot = any
-      ? diff(toMin(in1.value), toMin(out1.value)) + diff(toMin(in2.value), toMin(out2.value))
-      : 0;
-    let h = Math.floor(tot / 60),
-      m = tot % 60;
-
-    let obj = {
-      n: e.n,
-      d: e.d,
-      r: e.r,
-      i1: f12(in1.value),
-      o1: f12(out1.value),
-      i2: f12(in2.value),
-      o2: f12(out2.value),
-      t: tot ? `${h}h ${m}m` : "",
-      s: st,
-    };
-
-    editIndex > -1 ? (attendance[editIndex] = obj) : attendance.push(obj);
-    editIndex = -1;
-    localStorage.setItem("att_" + dateInput.value, JSON.stringify(attendance));
-    render();
-    clearInputs();
-  }
-
-  function clearInputs() {
-    in1.value = out1.value = in2.value = out2.value = "";
-    status.value = "P";
-  }
-
-  function render() {
-    tbody.innerHTML = "";
-    attendance.forEach((x, i) => {
-      tbody.innerHTML += `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${x.n}</td>
-        <td>${x.d}</td>
-        <td>${x.r}</td>
-        <td>${x.i1}</td>
-        <td>${x.o1}</td>
-        <td>${x.i2}</td>
-        <td>${x.o2}</td>
-        <td>${x.t}</td>
-        <td><span class="status-box status-${x.s}">${x.s}</span></td>
-        <td class="no-print"><button class="edit action" onclick="editRow(${i})">Edit</button></td>
-        <td class="no-print"><button class="del action" onclick="delRow(${i})">Del</button></td>
-      </tr>
-    `;
-    });
-  }
-
-  function editRow(i) {
-    let x = attendance[i];
-    emp.value = masters.findIndex((m) => m.n === x.n);
-    in1.value = to24h(x.i1);
-    out1.value = to24h(x.o1);
-    in2.value = to24h(x.i2);
-    out2.value = to24h(x.o2);
-    status.value = x.s;
-    editIndex = i;
-  }
-
-  function to24h(t12) {
-    if (!t12) return "";
-    let [time, meridian] = t12.split(" ");
-    let [h, m] = time.split(":").map(Number);
-    if (meridian === "PM" && h !== 12) h += 12;
-    if (meridian === "AM" && h === 12) h = 0;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-  }
-
-  function delRow(i) {
-    attendance.splice(i, 1);
-    localStorage.setItem("att_" + dateInput.value, JSON.stringify(attendance));
-    render();
-  }
-
-  function loadAll() {
-    companyTitle.innerText = localStorage.getItem("company") || "COMPANY";
-    dateTitle.innerText = "DATE : " + dateInput.value;
-    pdfCompany.innerText = companyTitle.innerText;
-    pdfDate.innerText = dateTitle.innerText;
-
-    attendance = JSON.parse(localStorage.getItem("att_" + dateInput.value)) || [];
-    loadMasters();
-    render();
-  }
-
-  dateInput.value = localStorage.getItem("date") || new Date().toISOString().split("T")[0];
-  loadAll();
-
-  // Helper to generate summary (designation-wise)
-  function getSummary() {
-    const summary = {};
-    attendance.forEach(({ d, s }) => {
-      if (!d) return;
-      if (!summary[d]) summary[d] = { P: 0, A: 0, R: 0, H: 0, total: 0 };
-      summary[d][s] = (summary[d][s] || 0) + 1;
-      summary[d].total++;
-    });
-    return summary;
-  }
-
-  // Render Summary Table for PDF & update Pie Chart
-  function renderPDFSummaryAndChart() {
-    const summary = getSummary();
-
-    // Build summary table HTML with totals
-    let html = `
-      <thead>
-        <tr>
-          <th>Designation</th>
-          <th>Present (P)</th>
-          <th>Absent (A)</th>
-          <th>Rest (R)</th>
-          <th>Holiday (H)</th>
-          <th>Total</th>
-        </tr>
-      </thead>
-      <tbody>
-    `;
-
-    let totalP = 0, totalA = 0, totalR = 0, totalH = 0, grandTotal = 0;
-    for (const desig in summary) {
-      const s = summary[desig];
-      html += `<tr>
-          <td>${desig}</td>
-          <td>${s.P || 0}</td>
-          <td>${s.A || 0}</td>
-          <td>${s.R || 0}</td>
-          <td>${s.H || 0}</td>
-          <td>${s.total || 0}</td>
-        </tr>`;
-      totalP += s.P || 0;
-      totalA += s.A || 0;
-      totalR += s.R || 0;
-      totalH += s.H || 0;
-      grandTotal += s.total || 0;
+<style>
+    :root{
+      --bg:#f3f7fb; --card:#fff; --accent1:#7c3aed; --accent2:#06b6d4; --muted:#475569;
+      --border: 3px solid rgba(11,61,145,0.06);
+      --radius:12px;
     }
-    // Add totals row
-    html += `<tr style="font-weight:bold; background:#eee;">
-        <td>Total</td>
-        <td>${totalP}</td>
-        <td>${totalA}</td>
-        <td>${totalR}</td>
-        <td>${totalH}</td>
-        <td>${grandTotal}</td>
-</tr>
-      </tbody>
-    `;
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Arial;margin:0;background:linear-gradient(180deg,#eef6ff,#f8fbff);color:#072031}
+    .card{background:var(--card);padding:12px;border-radius:var(--radius);border:var(--border);box-shadow:0 12px 30px rgba(2,6,23,0.05)}
+    label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+    input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(2,6,23,0.06);font-size:14px}
+    .primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;border:none;padding:8px;border-radius:8px;font-weight:700}
+    .muted{background:#fff;border:1px solid #e6eefc;padding:8px;border-radius:8px}
+    .big{font-size:20px;font-weight:900}
+    .box{flex:1;min-width:120px;background:#fff;padding:10px;border-radius:8px;border:1px solid rgba(11,61,145,0.04);text-align:center}
+    .small{font-size:12px;color:var(--muted)}
+    #docsPreview .thumb{width:64px;height:64px;border-radius:6px;border:1px solid #e6eefc;object-fit:cover}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;margin-bottom:8px;border-left:6px solid rgba(124,58,237,0.06);background:linear-gradient(90deg,#fff,#fbfdff)}
+    @media (max-width:980px){ main{grid-template-columns:1fr} header{flex-wrap:wrap} .card{margin-bottom:12px} }
+  </style>
+</head>
+<body>
+<script>
+/* ====== IndexedDB wrapper (simple, robust) ====== */
+const DB = (function(){
+  const NAME = 'advanced_payroll_v1', VER = 1;
+  let db = null;
 
-    pdfSummary.innerHTML = html;
-
-    // Prepare Pie Chart data (Present, Absent, Rest, Holiday)
-    const pieData = {
-      labels: ["Present", "Absent", "Rest", "Holiday"],
-      datasets: [{
-        data: [totalP, totalA, totalR, totalH],
-        backgroundColor: ["#16a34a", "#dc2626", "#2563eb", "#facc15"],
-        hoverOffset: 20
-      }]
-    };
-
-    // Destroy old chart if exists
-    if (pieChart) pieChart.destroy();
-
-    // Create new pie chart
-    pieChart = new Chart(pdfPieChartCanvas, {
-      type: "pie",
-      data: pieData,
-      options: {
-        plugins: {
-          legend: { position: "bottom" },
-          tooltip: { enabled: true }
-        }
-      }
+  function openDB(){
+    return new Promise((res,rej)=>{
+      const rq = indexedDB.open(NAME, VER);
+      rq.onupgradeneeded = e=>{
+        const d = e.target.result;
+        if(!d.objectStoreNames.contains('employees')){ const s = d.createObjectStore('employees',{ keyPath:'uid' }); s.createIndex('name','name',{unique:false}); s.createIndex('card','card',{unique:false}); }
+        if(!d.objectStoreNames.contains('attendance')){ const s = d.createObjectStore('attendance',{ keyPath:'id' }); s.createIndex('emp','empUid',{unique:false}); s.createIndex('date','date',{unique:false}); s.createIndex('month','month',{unique:false}); }
+        if(!d.objectStoreNames.contains('records')){ const s = d.createObjectStore('records',{ keyPath:'id' }); s.createIndex('emp','empUid',{unique:false}); s.createIndex('month','month',{unique:false}); }
+        if(!d.objectStoreNames.contains('company')) d.createObjectStore('company',{ keyPath:'key' });
+      };
+      rq.onsuccess = ()=>{ db = rq.result; res(db); };
+      rq.onerror = ()=> rej(rq.error);
     });
   }
 
-  async function downloadPDF() {
-    // Update PDF tables content before generating PDF
-    pdfBody.innerHTML = "";
-    attendance.forEach((x, i) => {
-      pdfBody.innerHTML += `
-      <tr>
-        <td class="pdf-sn">${i + 1}</td>
-        <td class="pdf-name">${x.n}</td>
-        <td class="pdf-des">${x.d}</td>
-        <td class="pdf-ref">${x.r}</td>
-        <td class="pdf-time">${x.i1}</td>
-        <td class="pdf-time">${x.o1}</td>
-        <td class="pdf-time">${x.i2}</td>
-        <td class="pdf-time">${x.o2}</td>
-        <td class="pdf-total">${x.t}</td>
-        <td class="pdf-status"><span class="status-box status-${x.s}">${x.s}</span></td>
-      </tr>`;
-    });
+  function tx(store, mode='readonly'){ return db.transaction(store, mode); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 
-    renderPDFSummaryAndChart();
-
-    // Make pdfArea visible for capturing
-    const pdfArea = document.getElementById("pdfArea");
-    pdfArea.style.display = "block";
-
-    // Wait a tick to let chart render fully
-    await new Promise(r => setTimeout(r, 500));
-
-    // Convert pie chart canvas to dataURL and insert as image replacing canvas
-    const pieChartImage = pdfPieChartCanvas.toDataURL("image/png");
-    const pieChartContainer = document.getElementById("pdfPieChartContainer");
-    pieChartContainer.innerHTML = `<img src="${pieChartImage}" style="width:250px;height:250px;display:block;margin:auto;" />`;
-
-    // Generate PDF
-    const orient = document.getElementById("pdfOrientation").value;
-    await html2pdf()
-      .set({
-        margin: 5,
-        filename: "Attendance_" + dateInput.value + ".pdf",
-        jsPDF: { unit: "mm", format: "a4", orientation: orient },
-        html2canvas: { scale: 2, scrollY: 0 }
-      })
-      .from(pdfArea)
-      .save();
-
-    // Restore the canvas for next time
-    pieChartContainer.innerHTML = `<canvas id="pdfPieChart" width="250" height="250"></canvas>`;
-    pieChart = new Chart(document.getElementById("pdfPieChart"), pieChart.data, pieChart.options);
-
-    pdfArea.style.display = "none";
+  // Employees
+  async function addEmployee(emp){ if(!db) await openDB(); if(!emp.uid) emp.uid = uid(); const t = tx('employees','readwrite'); t.objectStore('employees').put(emp); return new Promise((r,rej)=>{ t.oncomplete = ()=> r(emp); t.onerror = ()=> rej(t.error); }) }
+  async function getEmployee(uid){ if(!db) await openDB(); return new Promise((r,rej)=>{ const t = tx('employees'); const req = t.objectStore('employees').get(uid); req.onsuccess = ()=> r(req.result); req.onerror = ()=> rej(req.error); }) }
+  async function allEmployees(){ if(!db) await openDB(); return new Promise((r,rej)=>{ const t = tx('employees'); const req = t.objectStore('employees').getAll(); req.onsuccess = ()=> r(req.result||[]); req.onerror = ()=> rej(req.error); }) }
+  async function deleteEmployee(uid){ if(!db) await openDB(); const t = tx(['employees','attendance','records'],'readwrite'); t.objectStore('employees').delete(uid); // cascade delete attendance and records by cursor
+    // attendance
+    const ai = t.objectStore('attendance').index('emp'); ai.openCursor(IDBKeyRange.only(uid)).onsuccess = ev => { const c = ev.target.result; if(c){ c.delete(); c.continue(); } }
+    // records
+    const ri = t.objectStore('records').index('emp'); ri.openCursor(IDBKeyRange.only(uid)).onsuccess = ev => { const c = ev.target.result; if(c){ c.delete(); c.continue(); } }
+    return new Promise((r,rej)=>{ t.oncomplete = ()=> r(true); t.onerror = ()=> rej(t.error); });
   }
 
-  // Save date on change and reload data
-  dateInput.addEventListener("change", () => {
-    localStorage.setItem("date", dateInput.value);
-    attendance = JSON.parse(localStorage.getItem("att_" + dateInput.value)) || [];
-    render();
-    loadAll();
+  // Attendance
+  async function addAttendance(att){ if(!db) await openDB(); if(!att.id) att.id = uid(); if(att.date && !att.month) att.month = att.date.slice(0,7); const t = tx('attendance','readwrite'); t.objectStore('attendance').put(att); return new Promise((r,rej)=>{ t.oncomplete = ()=> r(att); t.onerror = ()=> rej(t.error); }) }
+  async function getAttendanceByEmpMonth(empUid, month){ if(!db) await openDB(); return new Promise((r,rej)=>{ const store = tx('attendance').objectStore('attendance'); const idx = store.index('emp'); const out=[]; idx.openCursor(IDBKeyRange.only(empUid)).onsuccess = ev=>{ const c = ev.target.result; if(c){ if(c.value.month === month) out.push(c.value); c.continue(); } else r(out); }; idx.openCursor().onerror = ()=> rej(idx.error); }) }
+  async function allAttendance(){ if(!db) await openDB(); return new Promise((r,rej)=>{ const req = tx('attendance').objectStore('attendance').getAll(); req.onsuccess = ()=> r(req.result||[]); req.onerror = ()=> rej(req.error); }) }
+
+  // Records
+  async function addRecord(rec){ if(!db) await openDB(); if(!rec.id) rec.id = uid(); if(!rec.createdAt) rec.createdAt = new Date().toISOString(); const t = tx('records','readwrite'); t.objectStore('records').put(rec); return new Promise((r,rej)=>{ t.oncomplete = ()=> r(rec); t.onerror = ()=> rej(t.error); }) }
+  async function allRecords(){ if(!db) await openDB(); return new Promise((r,rej)=>{ const req = tx('records').objectStore('records').getAll(); req.onsuccess = ()=> r(req.result||[]); req.onerror = ()=> rej(req.error); }) }
+  async function deleteRecord(id){ if(!db) await openDB(); const t = tx('records','readwrite'); t.objectStore('records').delete(id); return new Promise((r,rej)=>{ t.oncomplete = ()=> r(true); t.onerror = ()=> rej(t.error); }) }
+
+  // Company
+  async function saveCompany(meta){ if(!db) await openDB(); const t = tx('company','readwrite'); t.objectStore('company').put(Object.assign({ key:'meta' }, meta)); return new Promise((r,rej)=>{ t.oncomplete = ()=> r(true); t.onerror = ()=> rej(t.error); }) }
+  async function getCompany(){ if(!db) await openDB(); return new Promise((r,rej)=>{ const req = tx('company').objectStore('company').get('meta'); req.onsuccess = ()=> r(req.result); req.onerror = ()=> rej(req.error); }) }
+
+  // Export / import / clear
+  async function exportAll(){ return { employees: await allEmployees(), attendance: await allAttendance(), records: await allRecords(), company: await getCompany() } }
+  async function clearAll(){ if(!db) await openDB(); const t = db.transaction(['employees','attendance','records','company'],'readwrite'); t.objectStore('employees').clear(); t.objectStore('attendance').clear(); t.objectStore('records').clear(); t.objectStore('company').clear(); return new Promise((r,rej)=>{ t.oncomplete = ()=> r(true); t.onerror = ()=> rej(t.error); }) }
+
+  return { openDB, addEmployee, getEmployee, allEmployees, deleteEmployee, addAttendance, getAttendanceByEmpMonth, allAttendance, addRecord, allRecords, deleteRecord, saveCompany, getCompany, exportAll, clearAll, uid };
+})();
+</script>
+<script>
+/* ---------- Start app ---------- */
+(async function(){
+  await DB.openDB();
+  bindUI();
+  await refreshAll();
+})();
+
+/* ---------- DOM helpers ---------- */
+const $ = id => document.getElementById(id);
+function escapeHtml(s){ if(s===0) return '0'; if(!s && s!==0) return ''; return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function downloadBlob(blob, name){ const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url); }
+
+/* ---------- UI binding ---------- */
+function bindUI(){
+  $('saveCompany').addEventListener('click', async ()=>{
+    await DB.saveCompany({ name: $('companyName').value.trim(), logo: $('companyLogo').value.trim() });
+    alert('Company saved');
+    await refreshAll();
   });
+
+  $('importSample').addEventListener('click', async ()=>{
+    const sample = [
+      { uid: DB.uid(), name:'Ram Kumar', designation:'Worker', card:'L-001', dayRate:500, otRate:60, doj:'2023-01-15' },
+      { uid: DB.uid(), name:'Sita Devi', designation:'Helper', card:'L-002', dayRate:450, otRate:50, doj:'2022-09-02' },
+      { uid: DB.uid(), name:'Mohan Lal', designation:'Driver', card:'L-003', dayRate:600, otRate:80, doj:'2021-05-28' }
+    ];
+    for(const e of sample) await DB.addEmployee(e);
+    alert('Sample imported'); await refreshAll();
+  });
+
+  $('clearAll').addEventListener('click', async ()=>{ if(confirm('Clear ALL data?')){ await DB.clearAll(); alert('All cleared'); await refreshAll(); } });
+  $('backupJSON').addEventListener('click', async ()=>{ const data = await DB.exportAll(); downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'payroll_backup.json'); });
+
+  // Employee save
+  $('empDocs').addEventListener('change', async (ev)=>{
+    const out = []; $('docsPreview').innerHTML = '';
+    for(const f of (ev.target.files||[])){ const d = await fileToDataUrl(f); out.push({name:f.name,size:f.size,type:f.type,data:d}); const img = document.createElement('img'); img.src = d; img.className='thumb'; img.style.width='64px'; img.style.height='64px'; img.style.objectFit='cover'; img.style.borderRadius='6px'; $('docsPreview').appendChild(img); }
+    window._stagedDocs = out;
+  });
+
+  $('saveEmployee').addEventListener('click', async ()=>{
+    const emp = { uid: DB.uid(), name: $('empName').value.trim(), designation: $('empDesignation').value.trim(), card: $('empCard').value.trim(), dayRate: Number($('empDayRate').value||0), otRate: Number($('empOtRate').value||0), doj: $('empDoj').value||'', bank: $('empBank').value||'', docs: (window._stagedDocs||[]) };
+    await DB.addEmployee(emp); window._stagedDocs = []; $('empDocs').value=''; $('docsPreview').innerHTML=''; alert('Employee saved'); await refreshAll();
+  });
+
+  $('clearEmployee').addEventListener('click', ()=>{ $('empName').value=''; $('empDesignation').value=''; $('empCard').value=''; $('empDayRate').value=500; $('empOtRate').value=60; $('empDoj').value=''; $('empBank').value=''; window._stagedDocs=[]; $('empDocs').value=''; $('docsPreview').innerHTML=''; });
+
+  $('empSearch').addEventListener('input', renderEmployeeList);
+  $('empQuickSearch').addEventListener('input', renderQuickList);
+
+  // attendance
+  $('saveAttendance').addEventListener('click', async ()=>{
+    const emp = $('attEmployee').value; const date = $('attDate').value; const type = $('attType').value; const hours = Number($('attHours').value||0);
+    if(!emp || !date) return alert('Select employee & date');
+    await DB.addAttendance({ id: DB.uid(), empUid: emp, empName: (await DB.getEmployee(emp)).name, date, month: date.slice(0,7), type, hours });
+    $('attMsg').textContent = 'Saved'; setTimeout(()=> $('attMsg').textContent='',1200); await refreshAll();
+  });
+
+  $('autoMonth').addEventListener('click', async ()=>{
+    const emp = $('attEmployee').value; if(!emp) return alert('Select employee');
+    if(!confirm('Auto-fill current month: mark weekdays Present and Sundays Rest?')) return;
+    const now = new Date(); const start = new Date(now.getFullYear(), now.getMonth(), 1); const end = new Date(now.getFullYear(), now.getMonth()+1, 0);
+    for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
+      const iso = new Date(d).toISOString().slice(0,10); const dow = d.getDay();
+      const typ = (dow===0)?'Rest':'Present';
+      await DB.addAttendance({ id: DB.uid(), empUid: emp, empName: (await DB.getEmployee(emp)).name, date: iso, month: iso.slice(0,7), type: typ, hours: (typ==='Present'?8:0) });
+    }
+    alert('Month auto-filled'); await refreshAll();
+  });
+
+  $('saveMonthly').addEventListener('click', async ()=>{
+    const emp = $('mEmployee').value; const month = $('mMonth').value;
+    if(!emp || !month) return alert('Select employee & month');
+    const present = Number($('mPresent').value||0), holiday = Number($('mHoliday').value||0), rest = Number($('mRest').value||0), absent = Number($('mAbsent').value||0), ot = Number($('mOt').value||0);
+    await DB.addAttendance({ id: DB.uid(), empUid: emp, empName: (await DB.getEmployee(emp)).name, type:'monthly_summary', month, present, holiday, rest, absent, otHours:ot });
+    alert('Monthly summary saved'); await refreshAll();
+  });
+
+  $('applyFilter').addEventListener('click', renderAttendanceList);
+
+  // salary
+  $('calcSalary').addEventListener('click', async ()=>{ try{ await computeSalaryPreview(false); }catch(e){ alert(e.message||e) } });
+  $('saveSalary').addEventListener('click', async ()=>{ try{ await computeSalaryPreview(true); alert('Salary processed & PDF downloaded'); await refreshAll(); }catch(e){ alert(e.message||e) } });
+  $('downloadPreview').addEventListener('click', async ()=>{ try{ await downloadPreview(); }catch(e){ alert('Preview download failed') } });
+
+  $('exportCSV').addEventListener('click', exportRecordsCSV);
+  $('exportJSON').addEventListener('click', async ()=>{ const recs = await DB.allRecords(); downloadBlob(new Blob([JSON.stringify(recs,null,2)],[{type:'application/json'}]), 'records.json') });
+  $('bulkZip').addEventListener('click', async ()=>{ await bulkZip(); });
+
+  $('modalClose').addEventListener('click', ()=> $('modal').style.display='none');
+  $('recordList').addEventListener('click', e=>{ if(e.target && e.target.dataset && e.target.dataset.id){ openRecord(e.target.dataset.id) }});
+}
+
+/* ---------- Refresh & render functions ---------- */
+async function refreshAll(){
+  await renderCompany();
+  await renderEmpSelects();
+  await renderEmployeeList();
+  await renderQuickList();
+  await renderAttendanceList();
+  await renderRecords();
+  await renderSummary();
+}
+
+async function renderCompany(){
+  const c = await DB.getCompany(); if(c){ $('companyName').value = c.name||''; $('companyLogo').value = c.logo||''; window._company = c; } else window._company = { name:'Company / Employer', logo:'' };
+}
+
+async function renderEmpSelects(){
+  const emps = await DB.allEmployees();
+  const ids = ['attEmployee','mEmployee','fEmp','salEmployee'];
+  ids.forEach(id=>{
+    const el = $(id); if(!el) return; el.innerHTML = '<option value="">-- select --</option>';
+    emps.forEach(e=> el.appendChild(new Option((e.name||'') + (e.card?(' — '+e.card):''), e.uid)));
+  });
+}
+
+async function renderEmployeeList(){
+  const q = ($('empSearch').value||'').toLowerCase().trim();
+  const emps = await DB.allEmployees(); const box = $('empList'); box.innerHTML = '';
+  emps.slice().reverse().forEach(e=>{
+    if(q && !(String(e.name||'').toLowerCase().includes(q) || String(e.card||'').toLowerCase().includes(q))) return;
+    const div = document.createElement('div'); div.className='row';
+    div.innerHTML = `<div><b>${escapeHtml(e.name||'')}</b><div class="small">${escapeHtml(e.designation||'')} • ${escapeHtml(e.card||'')}</div></div>
+      <div style="display:flex;gap:6px">
+        <button class="muted" onclick='(async ()=>{ const emp=await DB.getEmployee("${e.uid}"); showEmployee(emp); })()'>View</button>
+        <button class="primary" onclick='(async ()=>{ await fillEdit("${e.uid}"); })()'>Edit</button>
+        <button class="muted" onclick='(async ()=>{ if(confirm("Delete?")){ await DB.deleteEmployee("${e.uid}"); await refreshAll(); } })()'>Delete</button>
+      </div>`;
+    box.appendChild(div);
+  });
+}
+
+async function renderQuickList(){
+  const q = ($('empQuickSearch').value||'').toLowerCase().trim(); const box = $('quickList'); box.innerHTML='';
+  const emps = await DB.allEmployees();
+  emps.slice().reverse().forEach(e=>{ if(q && !(String(e.name||'').toLowerCase().includes(q) || String(e.card||'').toLowerCase().includes(q))) return; const div=document.createElement('div'); div.className='row'; div.innerHTML=`<div><b>${escapeHtml(e.name)}</b><div class="small">${escapeHtml(e.card||'')}</div></div><div><button class="muted" onclick='(async ()=>{ showEmployee(await DB.getEmployee("${e.uid}")) })()'>Open</button></div>`; box.appendChild(div) });
+}
+
+async function renderAttendanceList(){
+  const from = $('fFrom').value || '0000-00-00'; const to = $('fTo').value || '9999-99-99'; const fEmp = $('fEmp').value || '';
+  const arr = await DB.allAttendance(); const box = $('attendanceList'); box.innerHTML='';
+  arr.slice().reverse().forEach(a=>{
+    if(fEmp && a.empUid !== fEmp) return;
+    if(a.date && (a.date < from || a.date > to)) return;
+    const div = document.createElement('div'); div.className='row';
+    if(a.type === 'monthly_summary'){
+      div.innerHTML = `<div><b>${escapeHtml(a.empName||'')}</b><div class="small">Month: ${a.month} • P:${a.present} H:${a.holiday} R:${a.rest} A:${a.absent} OT:${a.otHours}</div></div><div><button class="muted" onclick='(async ()=>{ if(confirm("Delete?")){ await DB.deleteAttendance && await DB.deleteAttendance("${a.id}"); await refreshAll(); } })()'>Del</button></div>`;
+    } else {
+      div.innerHTML = `<div><b>${escapeHtml(a.empName||'')}</b><div class="small">${a.date} • ${a.type} • ${a.hours||0} hrs</div></div><div><button class="muted" onclick='(async ()=>{ if(confirm("Delete?")){ await DB.deleteAttendance && await DB.deleteAttendance("${a.id}"); await refreshAll(); } })()'>Del</button></div>`;
+    }
+    box.appendChild(div);
+  });
+}
+
+async function renderRecords(){
+  const q = ($('recSearch').value||'').toLowerCase().trim(); const box = $('recordList'); box.innerHTML='';
+  const recs = await DB.allRecords();
+  const list = recs.slice().reverse().filter(r=>{ if(!q) return true; return (String(r.name||'').toLowerCase().includes(q) || String(r.month||'').toLowerCase().includes(q) || String(r.empId||'').toLowerCase().includes(q)) });
+  if(!list.length) { box.innerHTML = '<div class="small">No records</div>'; return; }
+  list.forEach(r=>{
+    const div=document.createElement('div'); div.className='row';
+    div.innerHTML = `<div><b>${escapeHtml(r.name)}</b><div class="small">${escapeHtml(r.month)} • Net ₹${r.net}</div></div>
+      <div style="display:flex;gap:6px">
+        <button class="muted" onclick='(async ()=>{ showRecord("${r.id}"); })()'>View</button>
+        <button class="primary" onclick='(async ()=>{ await downloadRecord("${r.id}"); })()'>PDF</button>
+        <button class="muted" onclick='(async ()=>{ if(confirm("Delete record?")){ await DB.deleteRecord("${r.id}"); await refreshAll(); } })()'>Delete</button>
+      </div>`; box.appendChild(div);
+  });
+}
+
+async function renderSummary(){
+  const emps = await DB.allEmployees(); const recs = await DB.allRecords();
+  $('totalEmployees').textContent = emps.length || 0; $('totalSalaryRecords').textContent = recs.length || 0; $('lastGenerated').textContent = recs.length? (new Date(recs[recs.length-1].createdAt).toLocaleString()) : '—';
+}
+
+/* ---------- Employee view & edit ---------- */
+async function showEmployee(emp){
+  if(!emp) return alert('Not found');
+  let html = `<div style="display:flex;gap:12px"><div style="flex:1"><h3>${escapeHtml(emp.name||'')}</h3><div class="small">${escapeHtml(emp.designation||'')}</div><div style="margin-top:8px"><b>ID:</b> ${escapeHtml(emp.card||emp.uid)}</div><div style="margin-top:8px"><b>Day:</b> ₹${emp.dayRate||0} • <b>OT:</b> ₹${emp.otRate||0}/hr</div></div><div style="width:160px">`;
+  (emp.docs||[]).forEach(d=>{ html += `<div style="margin-bottom:8px"><div class="small">${escapeHtml(d.name)}</div><button class="muted" onclick='(async ()=>{ const blob = dataURLtoBlob("${escapeHtml(d.data)}"); downloadBlob(blob,"${escapeHtml(d.name)}") })()'>Download</button></div>`; });
+  html += `</div></div>`;
+  $('modalTitle').textContent = 'Employee Details'; $('modalBody').innerHTML = html; $('modal').style.display = 'flex';
+}
+
+async function fillEdit(uid){
+  const e = await DB.getEmployee(uid);
+  if(!e) return alert('Not found');
+  $('empName').value = e.name||''; $('empDesignation').value = e.designation||''; $('empCard').value = e.card||''; $('empDayRate').value = e.dayRate||500; $('empOtRate').value = e.otRate||60; $('empDoj').value = e.doj||''; $('empBank').value = e.bank||'';
+  // override save to update
+  $('saveEmployee').onclick = async ()=>{
+    e.name = $('empName').value.trim(); e.designation = $('empDesignation').value.trim(); e.card = $('empCard').value.trim(); e.dayRate = Number($('empDayRate').value||0); e.otRate = Number($('empOtRate').value||0); e.doj = $('empDoj').value||''; e.bank = $('empBank').value||'';
+    if(window._stagedDocs && window._stagedDocs.length) e.docs = (e.docs||[]).concat(window._stagedDocs);
+    await DB.addEmployee(e); window._stagedDocs = []; $('empDocs').value=''; $('docsPreview').innerHTML=''; alert('Updated'); await refreshAll();
+    // restore save to default behavior
+    bindUI();
+  };
+}
+
+/* ---------- Salary compute & PDF ---------- */
+function parseDeductions(str){ if(!str) return []; return str.split(',').map(s=>{ const [t,a] = s.split(':'); return { title: (t||'Deduction').trim(), amount: Number(a||0) } }); }
+
+async function computeSalaryPreview(saveRecord=false){
+  const empUid = $('salEmployee').value; const month = $('salMonth').value;
+  if(!empUid || !month) throw new Error('Select employee and month');
+  const rule = $('salRule').value; const allowance = Number($('salAllowance').value||0); const dedArr = parseDeductions($('salDeductions').value||'');
+  // get attendance summary
+  const arr = await DB.getAttendanceByEmpMonth(empUid, month);
+  let summary = { present:0, holiday:0, rest:0, absent:0, otHours:0 };
+  (arr||[]).forEach(a=>{
+    if(a.type === 'monthly_summary'){ summary.present = Number(a.present||0); summary.holiday = Number(a.holiday||0); summary.rest = Number(a.rest||0); summary.absent = Number(a.absent||0); summary.otHours = Number(a.otHours||0); }
+    else {
+      const t = String(a.type||'').toLowerCase();
+      if(t==='present' || t==='duty') summary.present++;
+      else if(t==='holiday') summary.holiday++;
+      else if(t==='rest' || t==='weekend') summary.rest++;
+      else if(t==='absent') summary.absent++;
+      summary.otHours += Number(a.hours||0);
+    }
+  });
+  const emp = await DB.getEmployee(empUid); if(!emp) throw new Error('Employee missing');
+  const dayRate = Number(emp.dayRate||0), otRate = Number(emp.otRate||0);
+  let basic=0, otPay=0;
+  if(rule==='duty_only') basic = summary.present * dayRate;
+  else if(rule==='duty_holiday') basic = (summary.present + summary.holiday) * dayRate;
+  else if(rule==='duty_holiday_rest') basic = (summary.present + summary.holiday + summary.rest) * dayRate;
+  else if(rule==='duty_ot'){ basic = summary.present * dayRate; otPay = summary.otHours * otRate; }
+  else basic = summary.present * dayRate;
+  const totalBeforeDed = basic + otPay + allowance;
+  const totalDed = (dedArr||[]).reduce((s,d)=> s + (Number(d.amount)||0), 0);
+  const net = Math.round(totalBeforeDed - totalDed);
+
+  const result = { empUid, emp, month, basic, otPay, allowance, totalBeforeDed, totalDed, net, summary, deductions: dedArr };
+  // render preview
+  $('salaryPreview').innerHTML = buildPreviewHtml(result);
+  // if saveRecord, persist and download pdf
+  if(saveRecord){
+    const rec = { id: DB.uid(), empUid, empId: emp.card||'', name: emp.name||'', designation: emp.designation||'', month, basic: result.basic, otPay: result.otPay, allowance: result.allowance, deductions: result.deductions, totalDed: result.totalDed, net: result.net, present: result.summary.present, holiday: result.summary.holiday, rest: result.summary.rest, absent: result.summary.absent, otHours: result.summary.otHours, createdAt: new Date().toISOString() };
+    await DB.addRecord(rec);
+    await downloadRecordPdf(rec);
+  }
+}
+
+function buildPreviewHtml(r){
+  const comp = window._company || { name:'Company / Employer', logo:'' };
+  const dedHtml = (r.deductions && r.deductions.length) ? r.deductions.map(d=>`<li>${escapeHtml(d.title)} : ₹${d.amount}</li>`).join('') : '<li>-</li>';
+  return `<div style="padding:10px;border-radius:8px;border:2px dashed rgba(11,61,145,0.06);background:#fff">
+    <div style="text-align:center"><div style="font-weight:900;font-size:18px">${escapeHtml(comp.name||'Company / Employer')}</div><div class="small">Salary Slip — ${escapeHtml(r.month)}</div></div>
+    <hr/>
+    <div style="display:flex;justify-content:space-between"><div><b>${escapeHtml(r.emp.name||'')}</b><div class="small">${escapeHtml(r.emp.designation||'')}</div><div class="small">ID: ${escapeHtml(r.emp.card||r.emp.uid||'')}</div></div><div class="small">Generated: ${new Date().toLocaleDateString()}</div></div>
+    <div style="margin-top:8px"><b>Attendance:</b> Present ${r.summary.present} • Holiday ${r.summary.holiday} • Rest ${r.summary.rest} • Absent ${r.summary.absent} • OT Hrs ${r.summary.otHours}</div>
+    <table style="width:100%;margin-top:8px;border-collapse:collapse">
+      <tr><td style="border:1px solid #e6eefc;padding:8px">Basic</td><td style="border:1px solid #e6eefc;padding:8px">₹${r.basic}</td></tr>
+      <tr><td style="border:1px solid #e6eefc;padding:8px">Overtime</td><td style="border:1px solid #e6eefc;padding:8px">₹${r.otPay}</td></tr>
+      <tr><td style="border:1px solid #e6eefc;padding:8px">Allowance</td><td style="border:1px solid #e6eefc;padding:8px">₹${r.allowance}</td></tr>
+      <tr><td style="border:1px solid #e6eefc;padding:8px">Total Deductions</td><td style="border:1px solid #e6eefc;padding:8px">₹${r.totalDed}</td></tr>
+      <tr style="background:#f8fafc;font-weight:800"><td style="padding:8px">Net Salary</td><td style="padding:8px">₹${r.net}</td></tr>
+    </table>
+    <div style="margin-top:8px"><b>Deductions:</b><ul>${dedHtml}</ul></div>
+    <div style="text-align:center;margin-top:8px"><canvas id="qrCanvas"></canvas><div style="font-weight:800;margin-top:6px">Approved — Digital Signature (E-Sign)</div></div>
+  </div>`;
+}
+
+/* ---------- PDF generation for record ---------- */
+async function downloadRecord(id){
+  const recs = await DB.allRecords(); const rec = recs.find(r=> r.id === id);
+  if(!rec) return alert('Record not found');
+  await downloadRecordPdf(rec);
+}
+async function downloadRecordPdf(rec){
+  // build html
+  const html = buildPdfHtml(rec);
+  // use html2pdf
+  const opt = { margin:10, filename:`${(rec.name||'employee').replace(/\s+/g,'_')}_${rec.month}_salary.pdf`, image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2, useCORS:true}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} };
+  return html2pdf().set(opt).from(html).save();
+}
+
+function buildPdfHtml(rec){
+  const comp = window._company || { name:'Company / Employer', logo:'' };
+  const dedHtml = (rec.deductions && rec.deductions.length) ? rec.deductions.map(d=>`<tr><td style="border:1px solid #eee;padding:6px">${escapeHtml(d.title)}</td><td style="border:1px solid #eee;padding:6px">₹${d.amount}</td></tr>`).join('') : '<tr><td style="border:1px solid #eee;padding:6px">-</td><td style="border:1px solid #eee;padding:6px">-</td></tr>';
+  const html = document.createElement('div');
+  html.innerHTML = `
+    <div style="font-family:Arial;padding:14px;color:#072031">
+      <div style="text-align:center">
+        ${comp.logo?`<img src="${escapeHtml(comp.logo)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px"><br/>`:''}
+        <div style="font-size:20px;font-weight:900">${escapeHtml(comp.name||'Company / Employer')}</div>
+        <div style="font-size:13px;margin-top:4px">Salary Slip — ${escapeHtml(rec.month)}</div>
+      </div>
+      <hr/>
+      <div style="display:flex;justify-content:space-between">
+        <div><b>${escapeHtml(rec.name)}</b><div class="small">${escapeHtml(rec.designation||'')}</div><div class="small">ID: ${escapeHtml(rec.empId||'')}</div></div>
+        <div style="text-align:right"><b>Date:</b> ${new Date(rec.createdAt).toLocaleDateString()}</div>
+      </div>
+      <div style="margin-top:8px"><b>Attendance:</b> Present ${rec.present} • Holiday ${rec.holiday} • Rest ${rec.rest} • Absent ${rec.absent} • OT Hrs ${rec.otHours}</div>
+      <table style="width:100%;border-collapse:collapse;margin-top:8px">
+        <tr><td style="border:1px solid #e6eefc;padding:8px"><b>Basic</b></td><td style="border:1px solid #e6eefc;padding:8px">₹${rec.basic}</td></tr>
+        <tr><td style="border:1px solid #e6eefc;padding:8px"><b>Overtime</b></td><td style="border:1px solid #e6eefc;padding:8px">₹${rec.otPay}</td></tr>
+        <tr><td style="border:1px solid #e6eefc;padding:8px"><b>Allowance</b></td><td style="border:1px solid #e6eefc;padding:8px">₹${rec.allowance}</td></tr>
+        <tr><td style="border:1px solid #e6eefc;padding:8px"><b>Total Deductions</b></td><td style="border:1px solid #e6eefc;padding:8px">₹${rec.totalDed}</td></tr>
+        <tr style="background:#f8fafc;font-weight:800"><td style="padding:8px">Net Salary</td><td style="padding:8px">₹${rec.net}</td></tr>
+      </table>
+      <div style="margin-top:8px"><b>Deductions breakup</b>
+        <table style="width:100%;margin-top:6px;border-collapse:collapse">${dedHtml}</table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <div style="font-size:12px;color:#666">Generated by Payroll System</div>
+        <div style="text-align:center"><div style="border-top:1px solid #ccc;padding-top:6px">Employer Signature</div></div>
+      </div>
+      <div style="text-align:center;margin-top:12px;font-weight:700">Approved — Digital Signature (E-Sign) — Physical Signature Not Required</div>
+    </div>`;
+  return html;
+}
+
+/* ---------- Download preview (html2pdf wrapper) ---------- */
+async function downloadPreview(){
+  const el = $('salaryPreview'); if(!el || !el.innerHTML) return alert('No preview. Calculate first.');
+  const wrapper = document.createElement('div'); wrapper.innerHTML = el.innerHTML; document.body.appendChild(wrapper);
+  try{
+    const opt = { margin:10, filename:'salary_preview.pdf', image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2, useCORS:true}, jsPDF:{unit:'mm',format:'a4'} };
+    await html2pdf().set(opt).from(wrapper).save();
+  } finally { document.body.removeChild(wrapper); }
+}
+
+/* ---------- Export CSV / Bulk ZIP ---------- */
+async function exportRecordsCSV(){
+  const recs = await DB.allRecords(); if(!recs.length) return alert('No records');
+  const cols = ['id','empUid','name','empId','designation','month','basic','otPay','allowance','totalDed','net','present','holiday','rest','absent','otHours','createdAt'];
+  const rows = [cols.join(',')].concat(recs.map(r=> cols.map(c=> `"${String(r[c]||'').replace(/"/g,'""')}"`).join(',')));
+  downloadBlob(new Blob([rows.join('\n')],{type:'text/csv'}),'records.csv');
+}
+
+async function bulkZip(){
+  const recs = await DB.allRecords(); if(!recs.length) return alert('No records');
+  if(!confirm(`Create ZIP with ${recs.length} PDFs?`)) return;
+  const zip = new JSZip();
+  for(const r of recs){
+    try{ const blob = await renderRecordPdfBlob(r); zip.file(`${(r.name||'emp').replace(/\s+/g,'_')}_${r.month}_salary.pdf`, await blob.arrayBuffer()); } catch(e){ console.warn('skip', r.id, e) }
+  }
+  const content = await zip.generateAsync({type:'blob'}); downloadBlob(content, `salary_slips_${new Date().toISOString().slice(0,10)}.zip`); alert('ZIP ready');
+}
+async function renderRecordPdfBlob(rec){
+  const htmlEl = buildPdfHtml(rec); document.body.appendChild(htmlEl);
+  try{
+    const canvas = await html2canvas(htmlEl, { scale:2, useCORS:true });
+    const { jsPDF } = window.jspdf || window.jspdf; // fallback
+    const pdf = new jsPDF('p','mm','a4');
+    const imgData = canvas.toDataURL('image/jpeg',0.95);
+    pdf.addImage(imgData,'JPEG',10,10,190, (canvas.height * 190) / canvas.width);
+    const blob = pdf.output('blob'); return blob;
+  } finally { document.body.removeChild(htmlEl); }
+}
+
+/* ---------- Utility: file->dataURL ---------- */
+function fileToDataUrl(file){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload = ()=> res(r.result); r.onerror = e=> rej(e); r.readAsDataURL(file); }) }
+function dataURLtoBlob(dataurl){ const arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]); let n = bstr.length; const u8 = new Uint8Array(n); while(n--) u8[n] = bstr.charCodeAt(n); return new Blob([u8], {type: mime}); }
+
+/* ---------- Helpers to view record ---------- */
+async function showRecord(id){
+  const recs = await DB.allRecords(); const r = recs.find(x=> x.id===id); if(!r) return alert('Not found');
+  const html = `<pre style="white-space:pre-wrap">${escapeHtml(JSON.stringify(r,null,2))}</pre>`;
+  $('modalTitle').textContent = 'Record'; $('modalBody').innerHTML = html; $('modal').style.display='flex';
+}
+async function openRecord(id){ showRecord(id); }
+
+/* ---------- small delay render ---------- */
+setTimeout(()=>{ refreshAll(); }, 300);
 </script>
 </body>
 </html>
